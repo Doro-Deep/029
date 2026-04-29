@@ -17,7 +17,8 @@ from config import (
     ROLE_ADMIN, ROLE_USER,
     TRANSACTION_TYPE_INCOME, TRANSACTION_TYPE_EXPENSE,
     BUDGET_WARNING_THRESHOLD, BUDGET_CRITICAL_THRESHOLD,
-    BACKUP_DIR, DATE_FORMAT
+    BACKUP_DIR, DATE_FORMAT,
+    DEFAULT_ADMIN
 )
 from models import db_manager
 
@@ -2475,7 +2476,7 @@ class BillingSystem:
             if choice == 2:
                 try:
                     print_info("正在创建全量备份...")
-                    backup_file = self.backup_service.create_backup()
+                    backup_file = self.backup_service.create_backup(include_all=True)
                     print_success(f"全量备份创建成功: {backup_file}")
                     pause()
                     return

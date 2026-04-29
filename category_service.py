@@ -77,11 +77,24 @@ class CategoryService:
     
     def get_category_by_id(self, category_id: int) -> Optional[Category]:
         """
-        根据ID获取分类
+        根据ID获取分类（无用户隔离，仅管理员场景使用）
         :param category_id: 分类ID
         :return: 分类对象，如果不存在则返回None
         """
         return self.db.query(Category).filter(Category.id == category_id).first()
+    
+    def get_user_category_by_id(self, category_id: int, user_id: int) -> Optional[Category]:
+        """
+        根据ID和用户ID获取分类（用户隔离，推荐使用）
+        确保用户只能访问自己的分类
+        :param category_id: 分类ID
+        :param user_id: 用户ID
+        :return: 分类对象，如果不存在或不属于该用户则返回None
+        """
+        return self.db.query(Category).filter(
+            Category.id == category_id,
+            Category.user_id == user_id
+        ).first()
     
     def get_categories_by_user(self, user_id: int, category_type: Optional[str] = None) -> List[Category]:
         """
@@ -115,19 +128,17 @@ class CategoryService:
     
     def update_category(self, category_id: int, user_id: int, **kwargs) -> Optional[Category]:
         """
-        更新分类信息
+        更新分类信息（用户隔离，权限下沉到数据层）
         :param category_id: 分类ID
         :param user_id: 用户ID（用于验证所有权）
         :param kwargs: 要更新的字段（name, icon, description等）
         :return: 更新后的分类对象
         """
-        category = self.get_category_by_id(category_id)
+        # 使用用户隔离的查询方法，确保只能操作自己的分类
+        category = self.get_user_category_by_id(category_id, user_id)
         if not category:
-            return None
-        
-        # 验证所有权
-        if category.user_id != user_id:
-            raise PermissionError("无权限修改此分类")
+            # 分类不存在或不属于该用户
+            raise PermissionError("分类不存在或无权限操作此分类")
         
         # 不允许修改系统分类
         if category.is_system:
@@ -149,18 +160,16 @@ class CategoryService:
     
     def delete_category(self, category_id: int, user_id: int) -> bool:
         """
-        删除分类
+        删除分类（用户隔离，权限下沉到数据层）
         :param category_id: 分类ID
         :param user_id: 用户ID（用于验证所有权）
         :return: 删除是否成功
         """
-        category = self.get_category_by_id(category_id)
+        # 使用用户隔离的查询方法，确保只能操作自己的分类
+        category = self.get_user_category_by_id(category_id, user_id)
         if not category:
-            return False
-        
-        # 验证所有权
-        if category.user_id != user_id:
-            raise PermissionError("无权限删除此分类")
+            # 分类不存在或不属于该用户
+            raise PermissionError("分类不存在或无权限操作此分类")
         
         # 不允许删除系统分类
         if category.is_system:

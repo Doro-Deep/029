@@ -147,6 +147,9 @@ class UserService:
         if not user:
             return None
         
+        # 检查是否是默认管理员 - 对默认管理员进行特殊保护
+        is_default_admin = (user.username == DEFAULT_ADMIN['username'])
+        
         # 允许更新的字段
         allowed_fields = ['real_name', 'email', 'is_active', 'role']
         
@@ -155,6 +158,16 @@ class UserService:
                 # 验证角色
                 if key == 'role' and value not in [ROLE_ADMIN, ROLE_USER]:
                     raise ValueError(f"无效的角色: {value}")
+                
+                # 默认管理员特殊保护
+                if is_default_admin:
+                    # 不允许修改默认管理员的角色
+                    if key == 'role':
+                        raise ValueError("不能修改默认管理员账户的角色")
+                    # 不允许禁用默认管理员
+                    if key == 'is_active' and value == False:
+                        raise ValueError("不能禁用默认管理员账户")
+                
                 setattr(user, key, value)
         
         self.db.commit()
