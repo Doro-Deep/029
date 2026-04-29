@@ -1,0 +1,21 @@
+# 个人智能账单多维度统计分析系统依赖配置
+# 安装命令: pip install -r requirements.txt
+
+# 数据库ORM
+SQLAlchemy==2.0.23
+
+# 密码加密
+bcrypt==4.1.2
+
+# 日期处理
+python-dateutil==2.8.2
+
+# 数据可视化
+matplotlib==3.8.2
+numpy==1.26.2
+
+# 命令行美化
+rich==13.7.0
+
+# 数据验证
+pydantic==2.5.2
